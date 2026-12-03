@@ -6,6 +6,9 @@
 <link rel="icon" href="data:," />
 <meta name="theme-color" content="#0E0E10" />
 <title>El Titi · Menú</title>
+<!-- Marca que hay JavaScript ANTES de pintar: el scroll reveal solo existe si
+     esta clase está puesta, así sin JS no se oculta nada. -->
+<script>document.documentElement.classList.add('js');</script>
 <style>
 :root{
   --fondo:#0E0E10; --fondo2:#16171A; --tinta:#F6F1EA; --tinta2:#B7ADA2;
@@ -85,6 +88,52 @@ button{font-family:inherit}
 
 /* ---------- bolsa + carrito ---------- */
 .bolsa{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 20px;border:0;border-radius:999px;background:var(--acento);color:#fff;font-weight:800;font-size:.98rem;box-shadow:0 14px 32px rgba(0,0,0,.5);cursor:pointer}
+
+/* ============================================================
+   ESTÁNDAR SAMEM — acciones flotantes unificadas
+   Igual que en Colsabor: el menú no tenía barra inferior, tenía la píldora
+   «Tu pedido» flotante y el WhatsApp solo como enlace estático arriba. Aquí el
+   WhatsApp entra EN EL MISMO grupo flotante que el carrito, en fila y no
+   apilado. La píldora conserva sus ids y su comportamiento: la lógica de
+   pedidos no se toca.
+   ============================================================ */
+.acciones-flotantes{
+  position:fixed;
+  right:18px;
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  z-index:60;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+/* La píldora deja de posicionarse por su cuenta: la coloca su contenedor. */
+.acciones-flotantes .bolsa{position:static;right:auto;bottom:auto}
+.wa-mini{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:56px;
+  height:56px;
+  flex:0 0 auto;
+  border-radius:50%;
+  background:#128c7e;
+  color:#fff;
+  text-decoration:none;
+  box-shadow:0 14px 30px rgba(18,140,126,.42);
+  transition:transform .18s ease, background .18s ease;
+}
+.wa-mini svg{width:28px;height:28px;fill:#fff}
+.wa-mini:hover,.wa-mini:focus-visible{background:#0f7368;transform:scale(1.06)}
+
+/* ---- Scroll reveal (misma mecánica que SAMEM y Colsabor) ----
+   La clase .js la pone un script en el <head>: sin JavaScript no se oculta
+   nada. Con «reducir movimiento» se fuerza opacity:1 para que el contenido
+   nunca quede invisible. */
+.js [data-revelar]{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease;will-change:opacity,transform}
+.js [data-revelar].revelado{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  .js [data-revelar]{opacity:1!important;transform:none!important;transition:none!important}
+}
 .bolsa .cuenta{display:grid;place-items:center;min-width:26px;height:26px;border-radius:999px;background:rgba(0,0,0,.3);font-size:.84rem}
 .velo{position:fixed;inset:0;z-index:70;background:rgba(6,6,8,.66);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .22s}
 .velo.on{opacity:1;pointer-events:auto}
@@ -200,9 +249,14 @@ button{font-family:inherit}
 · <a href="https://konfiozinc.github.io/card/privacidad.html" style="color: inherit; text-decoration: underline; opacity: 0.8;">Políticas de Privacidad</a>
 </footer>
 
+<div class="acciones-flotantes">
+  <a class="wa-mini" id="wa-flotante" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
 <button class="bolsa" id="bolsa" aria-label="Abrir tu pedido">
   <span>Tu pedido</span><span class="cuenta" id="cuenta">0</span><strong id="tot">$ 0</strong>
 </button>
+</div>
 
 <div class="velo" id="velo"></div>
 
@@ -404,7 +458,7 @@ function pintarPortada() {
   if (productos.length) chips.push("<b>" + productos.length + "</b> productos disponibles");
   $("#chips").innerHTML = chips.map((c) => '<span class="chip">' + c + "</span>").join("");
   const tel = String(config.whatsapp || config.telefono || "").replace(/[^0-9]/g, "");
-  if (tel) $("#cta-wa").href = "https://wa.me/" + tel; else $("#cta-wa").style.display = "none";
+  if (tel) { $("#cta-wa").href = "https://wa.me/" + tel; if ($("#wa-flotante")) $("#wa-flotante").href = "https://wa.me/" + tel; } else { $("#cta-wa").style.display = "none"; if ($("#wa-flotante")) $("#wa-flotante").style.display = "none"; }
   $("#pie-dir").textContent = [config.ubicacion, config.telefono ? "Tel. " + config.telefono : ""].filter(Boolean).join(" · ");
 }
 
@@ -437,7 +491,7 @@ function pintar() {
   $("#cats").innerHTML = cats.map((c, i) => '<button data-cat="' + esc(ancla(c)) + '"' + (i === 0 ? ' class="on"' : "") + ">" + esc(c) + "</button>").join("");
   $("#lista").innerHTML = cats.map((c) => {
     const items = productos.filter((p) => p.categoria === c && p.agotado !== true);
-    return '<section class="grupo" id="cat-' + ancla(c) + '"><div class="grupo-cab"><h2>' + esc(c) + "</h2><span>" + items.length + " " + (items.length === 1 ? "producto" : "productos") + '</span></div><div class="grid">' + items.map(tarjeta).join("") + "</div></section>";
+    return '<section class="grupo" data-revelar id="cat-' + ancla(c) + '"><div class="grupo-cab"><h2>' + esc(c) + "</h2><span>" + items.length + " " + (items.length === 1 ? "producto" : "productos") + '</span></div><div class="grid">' + items.map(tarjeta).join("") + "</div></section>";
   }).join("");
   $("#cats").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
     $("#cats").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
@@ -719,6 +773,45 @@ $("#pedir").addEventListener("click", async () => {
 });
 
 cargar();
+</script>
+
+<!-- Scroll reveal (estándar SAMEM). Va en su propio bloque, DESPUÉS de la
+     lógica del menú y sin tocarla: si esto fallara, los pedidos siguen igual.
+     Los grupos de productos los inyecta el menú por JS, así que se vigila el DOM
+     para engancharlos en cuanto aparecen. -->
+<script>
+(function () {
+  'use strict';
+  var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sinObservador = !('IntersectionObserver' in window);
+  var observador = null;
+
+  if (!reducir && !sinObservador) {
+    observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('revelado'); observador.unobserve(e.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+  }
+
+  function enganchar() {
+    var nodos = document.querySelectorAll('[data-revelar]:not(.listo):not(.revelado)');
+    Array.prototype.forEach.call(nodos, function (n) {
+      if (observador) { n.classList.add('listo'); observador.observe(n); }
+      else n.classList.add('revelado');   /* sin observador: todo visible */
+    });
+  }
+
+  enganchar();
+  if ('MutationObserver' in window) {
+    var pendiente = false;
+    new MutationObserver(function () {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(function () { pendiente = false; enganchar(); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+})();
 </script>
 </body>
 </html>
